@@ -55,16 +55,12 @@ if (!inFrame && !navigator.userAgent.includes("Firefox") && store.get("ab") === 
 }
 
 const SplashT = [
-  "Over 8 Million Users since 2023",
-  "Fastest growing proxy server",
-  "Made by xBubbo",
-  "Check out discord.gg/interstellar :)",
-  "Thanks for using the site",
-  "Follow us on Tiktok (@useinterstellar)",
-  "Subscribe to us on YouTube (@unblocking)",
-  "Subscribe to my Youtube (@xbubbo)",
-  "Check out the settings page",
-  "Check out our Patreon (https://www.patreon.com/gointerstellar)",
+  "Welcome to Noah's Hub",
+  "Fast, clean & unblocked",
+  "Live Chat • Casino • Arcade • Proxy",
+  "Real people only in Chat",
+  "Check out Dino Overdrive in Chat Arcade",
+  "Customize your theme in Settings",
 ];
 
 let SplashI = Math.floor(Math.random() * SplashT.length);
@@ -142,9 +138,23 @@ document.getElementById("about-blank-button").addEventListener("click", openHome
 (function buildHeading() {
   const heading = document.querySelector("h1.title");
   if (!heading) return;
-  const codes = [73, 110, 116, 101, 114, 115, 116, 101, 108, 108, 97, 114];
-  const twins = { 116: "т", 101: "е", 115: "ѕ", 97: "а", 73: "І" };
-  let text = "";
-  for (const code of codes) text += twins[code] && Math.random() < 0.4 ? twins[code] : String.fromCharCode(code);
-  heading.textContent = text;
+  heading.textContent = "Noah’s Hub";
+})();
+
+(function initHomeWidgets() {
+  const clockEl = document.getElementById("hub-clock");
+  if (clockEl) {
+    const tick = () => {
+      clockEl.textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+    };
+    tick();
+    setInterval(tick, 15000);
+  }
+  document.querySelectorAll(".hub-shortcut[data-url]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const url = btn.dataset.url;
+      if (typeof go === "function") go(url);
+      else window.open(url, "_blank");
+    });
+  });
 })();

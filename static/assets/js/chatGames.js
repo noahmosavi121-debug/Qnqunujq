@@ -1,6 +1,11 @@
 window.ChatGames = (() => {
   let sendBet = () => {};
   let getCoins = () => 0;
+  let activeCleanup = null;
+
+  function cleanup() {
+    if (activeCleanup) { try { activeCleanup(); } catch {} activeCleanup = null; }
+  }
 
   function init(opts) {
     sendBet = opts.sendBet;
@@ -240,6 +245,7 @@ window.ChatGames = (() => {
 
   // --- ARCADE ---
   function renderArcade(tab, container) {
+    cleanup();
     container.innerHTML = "";
     if (tab === "dino") renderDinoOverdrive(container);
     else if (tab === "mines") renderMinesweeper(container);
@@ -272,6 +278,8 @@ window.ChatGames = (() => {
       let frame = 0, dead = false;
 
       const onKey = (e) => {
+        const tag = document.activeElement?.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || document.getElementById("modal-arcade")?.classList.contains("hidden")) return;
         if (e.code === "Space" || e.code === "ArrowUp") {
           e.preventDefault();
           if (jumps < 2) { vy = -11.5; jumps++; }
@@ -282,6 +290,12 @@ window.ChatGames = (() => {
       };
       window.addEventListener("keydown", onKey);
       window.addEventListener("keyup", onKey);
+      activeCleanup = () => {
+        dead = true;
+        cancelAnimationFrame(anim);
+        window.removeEventListener("keydown", onKey);
+        window.removeEventListener("keyup", onKey);
+      };
 
       const loop = () => {
         frame++;
@@ -474,6 +488,10 @@ window.ChatGames = (() => {
         if (e.key === "ArrowRight" && dir.x !== -1) dir = { x: 1, y: 0 };
       };
       window.addEventListener("keydown", onKey);
+      activeCleanup = () => {
+        clearInterval(timer);
+        window.removeEventListener("keydown", onKey);
+      };
       timer = setInterval(() => {
         const head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
         if (head.x < 0 || head.x >= 16 || head.y < 0 || head.y >= 16 || snake.some((s) => s.x === head.x && s.y === head.y)) {
@@ -586,5 +604,5 @@ window.ChatGames = (() => {
     });
   }
 
-  return { init, renderCasino, renderArcade };
+  return { init, renderCasino, renderArcade, cleanup };
 })();

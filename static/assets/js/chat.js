@@ -640,6 +640,7 @@
   function closeModals() {
     currentModal = null;
     $("modal-backdrop").classList.add("hidden");
+    window.ChatGames?.cleanup?.();
   }
 
   function refreshOpenModal() {

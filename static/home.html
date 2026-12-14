@@ -17,15 +17,49 @@
 </head>
 
 <body class="center">
+  <div class="hub-aurora"></div>
   <div class="nav-bar"></div>
   <div class="main">
-    <h1 class="title"></h1>
+    <div class="hub-badge-row">
+      <span class="hub-pill"><span class="hub-dot"></span> Noah’s Hub</span>
+      <span class="hub-pill" id="hub-clock">--:--</span>
+    </div>
+    <h1 class="title">Noah’s Hub</h1>
     <p id="splash"></p>
     <div class="search-container">
-      <form id="search-form" method="POST">
-        <input id="input" class="truncate" placeholder="Search or enter a URL" type="text" />
+      <form id="search-form" method="POST" class="hub-search-form">
+        <i class="fa-solid fa-magnifying-glass hub-search-icon"></i>
+        <input id="input" class="truncate" placeholder="Search the web or enter a URL..." type="text" />
       </form>
-      <button id="about-blank-button" type="button">Open in about:blank</button>
+
+      <div class="hub-shortcuts">
+        <button type="button" class="hub-shortcut" data-url="https://google.com" title="Google">
+          <i class="fa-brands fa-google"></i><span>Google</span>
+        </button>
+        <button type="button" class="hub-shortcut" data-url="https://youtube.com" title="YouTube">
+          <i class="fa-brands fa-youtube"></i><span>YouTube</span>
+        </button>
+        <button type="button" class="hub-shortcut" data-url="https://discord.com" title="Discord">
+          <i class="fa-brands fa-discord"></i><span>Discord</span>
+        </button>
+        <button type="button" class="hub-shortcut" data-url="https://tiktok.com" title="TikTok">
+          <i class="fa-brands fa-tiktok"></i><span>TikTok</span>
+        </button>
+        <button type="button" class="hub-shortcut" data-url="https://open.spotify.com" title="Spotify">
+          <i class="fa-brands fa-spotify"></i><span>Spotify</span>
+        </button>
+        <a class="hub-shortcut" href="/./chat" title="Live Chat">
+          <i class="fa-solid fa-comments"></i><span>Chat</span>
+        </a>
+        <a class="hub-shortcut" href="/./games" title="Games">
+          <i class="fa-solid fa-gamepad"></i><span>Games</span>
+        </a>
+        <a class="hub-shortcut" href="/./apps" title="Apps">
+          <i class="fa-solid fa-grid-2 fa-border-all"></i><span>Apps</span>
+        </a>
+      </div>
+
+      <button id="about-blank-button" type="button"><i class="fa-solid fa-up-right-from-square"></i> Open in about:blank</button>
     </div>
   </div>
   <script src="/assets/js/vendor.js"></script>
@@ -35,7 +69,7 @@
   <script src="./assets/ultraviolet/uv.config.js"></script>
   <script src="/assets/scramjet/scramjet.all.js"></script>
   <script src="/assets/scramjet/scramjet.config.js"></script>
-<script src="/assets/js/analytics.js"></script>
+  <script src="/assets/js/analytics.js"></script>
 </body>
 
 </html>
