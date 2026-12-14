@@ -141,6 +141,11 @@ async function startNodeServer() {
     console.log(chalk.green("🔑 Masqr gate is enabled"));
   }
 
+  app.post("/masqr/lock", (_req, res) => {
+    res.clearCookie("m", { path: "/" });
+    res.json({ ok: true });
+  });
+
   mountGhGames(app);
 
   const useAssetCache = cacheEnabled && Boolean(vendorMap?.build);

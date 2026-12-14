@@ -133,7 +133,7 @@ function openHomeAboutBlank() {
   cloakHost.location.replace(panicLink);
 }
 
-document.getElementById("about-blank-button").addEventListener("click", openHomeAboutBlank);
+document.getElementById("about-blank-button")?.addEventListener("click", openHomeAboutBlank);
 
 (function buildHeading() {
   const heading = document.querySelector("h1.title");
@@ -157,4 +157,26 @@ document.getElementById("about-blank-button").addEventListener("click", openHome
       else window.open(url, "_blank");
     });
   });
+
+  function toggleFullscreen() {
+    const target = document.documentElement;
+    if (!document.fullscreenElement) {
+      target.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  }
+  document.getElementById("hub-fs-pill")?.addEventListener("click", toggleFullscreen);
+  document.getElementById("dock-fs-btn")?.addEventListener("click", toggleFullscreen);
+  document.getElementById("hub-palette-btn")?.addEventListener("click", () => window.openNoahsPalette?.());
+
+  const pad = document.getElementById("hub-scratchpad");
+  if (pad) {
+    pad.value = localStorage.getItem("nh-scratchpad") || "";
+    pad.addEventListener("input", () => {
+      localStorage.setItem("nh-scratchpad", pad.value);
+    });
+  }
 })();
+
+document.getElementById("blob-launch-button")?.addEventListener("click", () => window.launchNoahsBlob?.());

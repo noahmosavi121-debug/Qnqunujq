@@ -395,20 +395,22 @@ document.addEventListener("DOMContentLoaded", () => {
   const nav = document.querySelector(".nav-bar");
 
   if (nav) {
-    const themeId = store.get("theme");
-    const lightThemes = ["light", "cream", "parchment", "latte"];
-    const isPastelTheme = String(themeId).startsWith("pastel");
-    const isLightTheme = lightThemes.includes(themeId);
-    const LogoUrl = isPastelTheme ? "/assets/media/favicon/main.png" : isLightTheme ? "/assets/media/favicon/main-inverted.png" : "/assets/media/favicon/main.png";
     const html = `
       <div id="icon-container">
-        <a class="icon" href="/home"><img alt="nav" id="nav-logo" src="${LogoUrl}"/></a>
+        <a class="nh-brand" href="/home">
+          <span class="nh-logo-orb">NH</span>
+          <span class="nh-brand-text">Noah’s Hub</span>
+        </a>
       </div>
       <div class="nav-bar-right">
-        <a class="navbar-link" href="/./games"><i class="fa-solid fa-gamepad navbar-icon"></i>${obfuscateNav("Games")}</a>
-        <a class="navbar-link" href="/./apps"><i class="fa-solid fa-phone navbar-icon"></i>${obfuscateNav("Apps")}</a>
-        <a class="navbar-link" href="/./chat"><i class="fa-solid fa-comments navbar-icon"></i>${obfuscateNav("Chat")}</a>
-        <a class="navbar-link" href="/./settings"><i class="fa-solid fa-gear navbar-icon settings-icon"></i>${obfuscateNav("Settings")}</a>
+        <a class="navbar-link" href="/./games"><i class="fa-solid fa-gamepad navbar-icon"></i><span>${obfuscateNav("Games")}</span></a>
+        <a class="navbar-link" href="/./apps"><i class="fa-solid fa-border-all navbar-icon"></i><span>${obfuscateNav("Apps")}</span></a>
+        <a class="navbar-link" href="/./chat"><i class="fa-solid fa-comments navbar-icon"></i><span>${obfuscateNav("Chat")}</span></a>
+        <a class="navbar-link" href="/./settings"><i class="fa-solid fa-gear navbar-icon settings-icon"></i><span>${obfuscateNav("Settings")}</span></a>
+        <button type="button" id="nh-cmd-btn" class="navbar-link nh-nav-btn" title="Command Palette (Ctrl+K)"><i class="fa-solid fa-terminal"></i><span>⌘K</span></button>
+        <button type="button" id="nh-theme-btn" class="navbar-link nh-nav-btn" title="Themes & Quick Settings"><i class="fa-solid fa-palette"></i><span>Themes</span></button>
+        <button type="button" id="nh-fs-btn" class="navbar-link nh-nav-btn" title="Toggle Fullscreen"><i class="fa-solid fa-expand"></i></button>
+        <button type="button" id="nh-lock-btn" class="navbar-link nh-nav-btn nh-lock-btn" title="Lock Back to Calculator"><i class="fa-solid fa-calculator"></i><span>Lock</span></button>
       </div>`;
     nav.innerHTML = html;
   }
@@ -572,3 +574,264 @@ document.addEventListener("DOMContentLoaded", () => {
 
   window.applyCursorEffects();
 });
+
+// --- Noah's Hub Themes, Starfield & Quick Settings ---
+(() => {
+  const HUB_THEMES = [
+    { id: "cosmic", name: "Cosmic Cyan", accent: "#38bdf8", bg: "radial-gradient(circle at 20% 20%, #0f172a 0%, #05070e 60%, #020308 100%)" },
+    { id: "violet", name: "Shadow Violet", accent: "#a855f7", bg: "radial-gradient(circle at 25% 20%, #1e1035 0%, #090514 60%, #04020a 100%)" },
+    { id: "crimson", name: "Crimson Inferno", accent: "#f43f5e", bg: "radial-gradient(circle at 20% 20%, #2a0a14 0%, #0d0407 60%, #050203 100%)" },
+    { id: "emerald", name: "Emerald Matrix", accent: "#34d399", bg: "radial-gradient(circle at 20% 20%, #042f2e 0%, #021210 60%, #010807 100%)" },
+    { id: "sakura", name: "Sakura Night", accent: "#f472b6", bg: "radial-gradient(circle at 25% 20%, #2d1024 0%, #11060e 60%, #080306 100%)" },
+    { id: "gold", name: "Solar Gold", accent: "#facc15", bg: "radial-gradient(circle at 20% 20%, #271f07 0%, #0c0a04 60%, #050402 100%)" },
+    { id: "arctic", name: "Arctic Frost", accent: "#7dd3fc", bg: "radial-gradient(circle at 20% 20%, #0c2438 0%, #05101a 60%, #02080e 100%)" },
+    { id: "sunset", name: "Sunset Synth", accent: "#fb923c", bg: "radial-gradient(circle at 25% 20%, #3b1224 0%, #14081c 60%, #07030c 100%)" },
+    { id: "midnight", name: "Midnight Void", accent: "#e2e8f0", bg: "radial-gradient(circle at 50% 50%, #09090b 0%, #000000 100%)" },
+    { id: "rgb", name: "RGB Gamer", accent: "#22d3ee", bg: "radial-gradient(circle at 20% 20%, #0f172a 0%, #05070e 60%, #020308 100%)" },
+  ];
+
+  const CLOAK_PRESETS = [
+    { name: "Drive", title: "My Drive - Google Drive", icon: "https://ssl.gstatic.com/docs/doclist/images/drive_2022q3_32dp.png" },
+    { name: "Classroom", title: "Classes", icon: "https://ssl.gstatic.com/classroom/favicon.png" },
+    { name: "Desmos", title: "Desmos | Graphing Calculator", icon: "https://www.desmos.com/assets/img/apps/graphing/favicon.ico" },
+    { name: "Docs", title: "Google Docs", icon: "https://ssl.gstatic.com/docs/documents/images/kix-favicon7.ico" },
+    { name: "Khan", title: "Dashboard | Khan Academy", icon: "https://www.khanacademy.org/favicon.ico" },
+  ];
+
+  function applyHubTheme(id) {
+    const t = HUB_THEMES.find((x) => x.id === id) || HUB_THEMES[0];
+    localStorage.setItem("nh-theme", t.id);
+    document.documentElement.setAttribute("data-hub-theme", t.id);
+    document.documentElement.style.setProperty("--nh-accent", t.accent);
+    document.documentElement.style.setProperty("--nh-bg", t.bg);
+  }
+
+  function applyBlur(lvl) {
+    localStorage.setItem("nh-blur", lvl);
+    const px = lvl === "low" ? "8px" : lvl === "ultra" ? "26px" : "18px";
+    document.documentElement.style.setProperty("--nh-blur", px);
+  }
+
+  applyHubTheme(localStorage.getItem("nh-theme") || "cosmic");
+  applyBlur(localStorage.getItem("nh-blur") || "medium");
+
+  // Starfield Canvas
+  const canvas = document.createElement("canvas");
+  canvas.id = "nh-starfield";
+  document.body.prepend(canvas);
+  const ctx = canvas.getContext("2d");
+  let stars = [];
+  let starOn = localStorage.getItem("nh-stars") !== "0";
+
+  function resizeStars() {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+    stars = Array.from({ length: 75 }, () => ({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      r: Math.random() * 1.7 + 0.4,
+      vy: Math.random() * 0.35 + 0.1,
+      a: Math.random() * 0.7 + 0.2,
+    }));
+  }
+  resizeStars();
+  window.addEventListener("resize", resizeStars);
+
+  function drawStars() {
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    if (starOn) {
+      for (const s of stars) {
+        s.y -= s.vy;
+        if (s.y < 0) { s.y = canvas.height; s.x = Math.random() * canvas.width; }
+        ctx.fillStyle = `rgba(255,255,255,${s.a})`;
+        ctx.beginPath();
+        ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+    requestAnimationFrame(drawStars);
+  }
+  drawStars();
+
+  // Ambient Space Synth
+  let synthNodes = null;
+  function toggleSynth(on) {
+    if (on && !synthNodes) {
+      try {
+        const ac = new (window.AudioContext || window.webkitAudioContext)();
+        const gain = ac.createGain();
+        gain.gain.value = 0.035;
+        gain.connect(ac.destination);
+        const osc1 = ac.createOscillator();
+        const osc2 = ac.createOscillator();
+        osc1.type = "sine"; osc1.frequency.value = 110;
+        osc2.type = "triangle"; osc2.frequency.value = 164.81;
+        osc1.connect(gain); osc2.connect(gain);
+        osc1.start(); osc2.start();
+        synthNodes = { ac, osc1, osc2 };
+      } catch {}
+    } else if (!on && synthNodes) {
+      try { synthNodes.osc1.stop(); synthNodes.osc2.stop(); synthNodes.ac.close(); } catch {}
+      synthNodes = null;
+    }
+  }
+
+  // Drawer UI
+  const drawer = document.createElement("div");
+  drawer.id = "nh-drawer";
+  drawer.className = "nh-drawer hidden";
+  drawer.innerHTML = `
+    <div class="nh-drawer-head">
+      <strong>✨ Noah’s Hub Studio</strong>
+      <button type="button" id="nh-drawer-close" class="nh-close-btn">✕</button>
+    </div>
+    <div class="nh-sec-label">Themes</div>
+    <div class="nh-theme-grid" id="nh-theme-grid"></div>
+    <div class="nh-sec-label">Visuals & Audio</div>
+    <div class="nh-row-btns">
+      <button type="button" id="nh-toggle-stars" class="nh-pill">⭐ Starfield: ${starOn ? "ON" : "OFF"}</button>
+      <button type="button" id="nh-toggle-synth" class="nh-pill">🎵 Space Hum: OFF</button>
+      <button type="button" id="nh-toggle-cursor" class="nh-pill">✨ Cursor Glow: ON</button>
+    </div>
+    <div class="nh-sec-label">Glass Blur</div>
+    <div class="nh-row-btns">
+      <button type="button" class="nh-pill" data-blur="low">Soft</button>
+      <button type="button" class="nh-pill" data-blur="medium">Medium</button>
+      <button type="button" class="nh-pill" data-blur="ultra">Ultra</button>
+    </div>
+    <div class="nh-sec-label">1-Click Tab Cloak</div>
+    <div class="nh-row-btns" id="nh-cloak-presets"></div>
+  `;
+  document.body.appendChild(drawer);
+
+  const tGrid = drawer.querySelector("#nh-theme-grid");
+  for (const t of HUB_THEMES) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "nh-theme-chip";
+    b.innerHTML = `<span class="nh-swatch" style="background:${t.accent}"></span>${t.name}`;
+    b.addEventListener("click", () => applyHubTheme(t.id));
+    tGrid.appendChild(b);
+  }
+
+  const cWrap = drawer.querySelector("#nh-cloak-presets");
+  for (const p of CLOAK_PRESETS) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "nh-pill";
+    b.textContent = p.name;
+    b.addEventListener("click", () => {
+      store.set("CustomName", p.title);
+      store.set("CustomIcon", p.icon);
+      document.title = p.title;
+      const fav = document.getElementById("tab-favicon");
+      if (fav) fav.href = p.icon;
+    });
+    cWrap.appendChild(b);
+  }
+
+  drawer.querySelector("#nh-drawer-close").addEventListener("click", () => drawer.classList.add("hidden"));
+  drawer.querySelector("#nh-toggle-stars").addEventListener("click", (e) => {
+    starOn = !starOn;
+    localStorage.setItem("nh-stars", starOn ? "1" : "0");
+    e.currentTarget.textContent = `⭐ Starfield: ${starOn ? "ON" : "OFF"}`;
+  });
+  let synthOn = false;
+  drawer.querySelector("#nh-toggle-synth").addEventListener("click", (e) => {
+    synthOn = !synthOn;
+    toggleSynth(synthOn);
+    e.currentTarget.textContent = `🎵 Space Hum: ${synthOn ? "ON" : "OFF"}`;
+  });
+  drawer.querySelectorAll("[data-blur]").forEach((b) => b.addEventListener("click", () => applyBlur(b.dataset.blur)));
+
+  document.getElementById("nh-theme-btn")?.addEventListener("click", () => drawer.classList.toggle("hidden"));
+  document.getElementById("nh-fs-btn")?.addEventListener("click", () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  });
+
+  // Neon Cursor Glow / Sparkle Trail
+  let cursorOn = localStorage.getItem("nh-cursor") !== "0";
+  const cursorBtn = drawer.querySelector("#nh-toggle-cursor");
+  if (cursorBtn) {
+    cursorBtn.textContent = `✨ Cursor Glow: ${cursorOn ? "ON" : "OFF"}`;
+    cursorBtn.addEventListener("click", () => {
+      cursorOn = !cursorOn;
+      localStorage.setItem("nh-cursor", cursorOn ? "1" : "0");
+      cursorBtn.textContent = `✨ Cursor Glow: ${cursorOn ? "ON" : "OFF"}`;
+    });
+  }
+
+  const cCanvas = document.createElement("canvas");
+  cCanvas.id = "nh-cursor-canvas";
+  document.body.appendChild(cCanvas);
+  const cCtx = cCanvas.getContext("2d");
+  const cParticles = [];
+
+  function resizeCursorCanvas() {
+    cCanvas.width = window.innerWidth;
+    cCanvas.height = window.innerHeight;
+  }
+  resizeCursorCanvas();
+  window.addEventListener("resize", resizeCursorCanvas);
+
+  window.addEventListener("pointermove", (e) => {
+    if (!cursorOn) return;
+    const accent = getComputedStyle(document.documentElement).getPropertyValue("--nh-accent").trim() || "#38bdf8";
+    for (let i = 0; i < 2; i++) {
+      cParticles.push({
+        x: e.clientX + (Math.random() - 0.5) * 6,
+        y: e.clientY + (Math.random() - 0.5) * 6,
+        vx: (Math.random() - 0.5) * 1.4,
+        vy: (Math.random() - 0.5) * 1.4 - 0.3,
+        r: Math.random() * 3.2 + 1.4,
+        alpha: 0.9,
+        color: accent,
+      });
+    }
+    if (cParticles.length > 70) cParticles.splice(0, cParticles.length - 70);
+  }, { passive: true });
+
+  function drawCursorTrail() {
+    cCtx.clearRect(0, 0, cCanvas.width, cCanvas.height);
+    if (cursorOn && cParticles.length) {
+      for (let i = cParticles.length - 1; i >= 0; i--) {
+        const p = cParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.alpha -= 0.032;
+        p.r *= 0.97;
+        if (p.alpha <= 0.02) {
+          cParticles.splice(i, 1);
+          continue;
+        }
+        cCtx.save();
+        cCtx.globalAlpha = p.alpha;
+        cCtx.shadowBlur = 12;
+        cCtx.shadowColor = p.color;
+        cCtx.fillStyle = p.color;
+        cCtx.beginPath();
+        cCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        cCtx.fill();
+        cCtx.restore();
+      }
+    }
+    requestAnimationFrame(drawCursorTrail);
+  }
+  drawCursorTrail();
+
+  document.getElementById("nh-lock-btn")?.addEventListener("click", async () => {
+    try { await fetch("/masqr/lock", { method: "POST" }); } catch {}
+    window.location.replace("/");
+  });
+})();
+
+(() => {
+  const s = document.createElement("script");
+  s.src = "/assets/js/hubPower.js";
+  document.body.appendChild(s);
+  document.getElementById("nh-cmd-btn")?.addEventListener("click", () => window.openNoahsPalette?.());
+})();

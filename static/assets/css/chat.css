@@ -13,8 +13,8 @@ input::placeholder, textarea::placeholder {
 .chat-app {
   display: flex;
   flex-direction: column;
-  height: calc(100vh - 68px);
-  margin-top: 68px;
+  height: calc(100vh - 84px);
+  margin-top: 78px;
   padding: 10px 16px 14px;
   gap: 10px;
   box-sizing: border-box;
@@ -662,7 +662,7 @@ body.disco-abuse {
 
 /* Noah's Hub Cosmic Glass Polish */
 body {
-  background: radial-gradient(circle at 20% 20%, #0f172a 0%, #05070e 60%, #020308 100%) !important;
+  background: var(--nh-bg) !important;
   color: #f8fafc !important;
 }
 .chat-topbar, .side-card, .chat-main, .modal-card, .auth-card {
